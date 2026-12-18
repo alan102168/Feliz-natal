@@ -2,60 +2,137 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2a1f">
 <title>Feliz Natal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg1:#0f2a1f;--bg2:#06130d;--ink:#fff4e6;--muted:#b8cdbf;--red:#ff5a4f;--flake:#fff}
+:root{
+  --bg1:#fff6ea; --bg2:#f6d9c4; --ink:#2b1a14; --muted:#7a5a4c;
+  --btn1:#e8453c; --btn2:#b3151c; --glow:rgba(232,69,60,.35); --flake:#c9d8e6;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#0f2a1f; --bg2:#06130d; --ink:#fff4e6; --muted:#b8cdbf;
+    --btn1:#ff5a4f; --btn2:#c01822; --glow:rgba(255,90,79,.45); --flake:#ffffff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#0f2a1f; --bg2:#06130d; --ink:#fff4e6; --muted:#b8cdbf;
+  --btn1:#ff5a4f; --btn2:#c01822; --glow:rgba(255,90,79,.45); --flake:#ffffff;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:radial-gradient(circle at 50% 30%,var(--bg1),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px}
+body{
+  margin:0;height:100%;overflow:hidden;
+  font-family:Georgia,"Times New Roman",serif;color:var(--ink);
+  background:radial-gradient(circle at 50% 30%,var(--bg1),var(--bg2));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  text-align:center;padding:24px;
+}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-h1{margin:0;font-size:clamp(2.2rem,9vw,4.2rem);line-height:1.1;opacity:0;transform:translateY(12px) scale(.95);transition:all .5s ease}
+h1{
+  margin:0;font-size:clamp(2.2rem,9vw,4.2rem);line-height:1.1;min-height:1.2em;
+  opacity:0;transform:translateY(12px) scale(.95);transition:all .5s ease;
+}
 h1.show{opacity:1;transform:none}
 p{margin:0;color:var(--muted);font-size:1.05rem;min-height:1.4em}
-#btn{position:relative;z-index:2;width:min(60vw,230px);aspect-ratio:1;border-radius:50%;border:6px solid #fff;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff5a4f,#b3151c);box-shadow:0 0 0 8px #ff5a4f55,0 18px 40px #0008;font-size:clamp(4rem,18vw,6rem);line-height:1;color:#fff;animation:pulse 2.2s ease-in-out infinite;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+#btn{
+  position:relative;z-index:2;width:min(60vw,230px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,var(--btn1),var(--btn2));
+  box-shadow:0 0 0 8px var(--glow),0 18px 40px rgba(0,0,0,.35);
+  font-size:clamp(4rem,18vw,6rem);line-height:1;color:#fff;
+  animation:pulse 2.2s ease-in-out infinite;transition:transform .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+#btn{padding:0;overflow:hidden;border:6px solid #fff}
+#btn img{width:100%;height:100%;object-fit:cover;display:block;animation:wob 1.6s ease-in-out infinite;pointer-events:none}
+#btn.squish img{animation:squish .9s ease-in-out}
+@keyframes wob{0%,100%{transform:rotate(-4deg) scale(1.05,1)}50%{transform:rotate(4deg) scale(1,1.08)}}
+@keyframes squish{0%{transform:scale(1)}20%{transform:scale(1.5,.6) rotate(-10deg)}40%{transform:scale(.7,1.5) rotate(12deg)}60%{transform:scale(1.4,.8) rotate(-8deg)}80%{transform:scale(.9,1.2) rotate(5deg)}100%{transform:scale(1)}}
 #btn:active{transform:scale(.92)}
 #btn:focus-visible{outline:4px solid var(--ink);outline-offset:6px}
-@keyframes pulse{50%{box-shadow:0 0 0 20px transparent,0 18px 40px #0008}}
-.pop{position:fixed;z-index:3;pointer-events:none;font-size:2rem;animation:fly 1.6s ease-out forwards}
-@keyframes fly{from{opacity:1;transform:translate(0,0) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
-@media(prefers-reduced-motion:reduce){#btn{animation:none}.pop{animation:none}}
+@keyframes pulse{50%{box-shadow:0 0 0 20px transparent,0 18px 40px rgba(0,0,0,.35)}}
+.pop{
+  position:fixed;z-index:3;pointer-events:none;font-size:2rem;
+  animation:fly 1.6s ease-out forwards;
+}
+@keyframes fly{
+  from{opacity:1;transform:translate(0,0) rotate(0)}
+  to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}
+}
+@media (prefers-reduced-motion: reduce){#btn,#btn img{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <h1 id="msg" aria-live="polite">Feliz Natal!</h1>
-<button id="btn" aria-label="Clique para ouvir Feliz Natal">🎅</button>
+<button id="btn" aria-label="Clique para ouvir Feliz Natal"><img src="foto.jpg" alt="Foto distorcida"></button>
 <p id="hint">Toque no botão</p>
+
 <script>
 (function(){
- const btn=document.getElementById('btn'),msg=document.getElementById('msg'),hint=document.getElementById('hint');
- const emojis=['🎄','⭐','🎁','❄️','🔔','🎅'];
- function speak(){
-  if(!('speechSynthesis' in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance('Feliz Natal!');
-  u.lang='pt-BR';u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u);
- }
- function burst(){
-  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  for(let i=0;i<22;i++){
-   const s=document.createElement('span');s.className='pop';s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
-   s.style.left=cx+'px';s.style.top=cy+'px';
-   const a=Math.random()*Math.PI*2,d=120+Math.random()*180;
-   s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-60+'px');
-   s.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.appendChild(s);
-   setTimeout(()=>s.remove(),1700);
+  var btn=document.getElementById('btn'), msg=document.getElementById('msg'), hint=document.getElementById('hint');
+  var emojis=['🎄','⭐','🎁','❄️','🔔','🎅'];
+
+  function speak(){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance('Feliz Natal!');
+      u.lang='pt-BR'; u.rate=.9; u.pitch=1.1;
+      var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf('pt')===0;})[0];
+      if(v) u.voice=v;
+      speechSynthesis.speak(u);
+    }catch(e){}
   }
- }
- btn.addEventListener('click',()=>{speak();burst();msg.classList.add('show');hint.textContent='Que seu Natal seja cheio de alegria! 🎁';});
- const c=document.getElementById('snow'),ctx=c.getContext('2d');let flakes=[],W=0,H=0;
- function resize(){const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
- resize();addEventListener('resize',resize);
- const n=matchMedia('(prefers-reduced-motion: reduce)').matches?0:90;
- for(let i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.5+Math.random()*1.2,p:Math.random()*6});
- function tick(t){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(t/1200+f.p)*.5;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();});requestAnimationFrame(tick);}
- requestAnimationFrame(tick);
+
+  function burst(){
+    var r=btn.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(var i=0;i<22;i++){
+      var s=document.createElement('span');
+      s.className='pop';
+      s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left=cx+'px'; s.style.top=cy+'px';
+      var a=Math.random()*Math.PI*2, d=120+Math.random()*180;
+      s.style.setProperty('--dx',Math.cos(a)*d+'px');
+      s.style.setProperty('--dy',Math.sin(a)*d-60+'px');
+      s.style.setProperty('--r',(Math.random()*720-360)+'deg');
+      document.body.appendChild(s);
+      setTimeout(function(el){return function(){el.remove();};}(s),1700);
+    }
+  }
+
+  btn.addEventListener('click',function(){
+    speak(); burst(); btn.classList.remove('squish'); void btn.offsetWidth; btn.classList.add('squish');
+    msg.classList.add('show');
+    hint.textContent='Que seu Natal seja cheio de alegria! 🎁';
+  });
+  if('speechSynthesis' in window) speechSynthesis.getVoices();
+
+  // neve
+  var c=document.getElementById('snow'), ctx=c.getContext('2d'), flakes=[], W=0, H=0;
+  function resize(){
+    var d=window.devicePixelRatio||1;
+    W=window.innerWidth; H=window.innerHeight;
+    c.width=W*d; c.height=H*d; ctx.setTransform(d,0,0,d,0,0);
+  }
+  resize(); window.addEventListener('resize',resize);
+  var n=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:90;
+  for(var i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.5+Math.random()*1.2,p:Math.random()*6});
+  function tick(t){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--flake')||'#fff';
+    flakes.forEach(function(f){
+      f.y+=f.v; f.x+=Math.sin(t/1200+f.p)*.5;
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+      ctx.globalAlpha=.85;
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
